@@ -27,9 +27,11 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Install Android SDK
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android packages
         run: |
-          yes | sdkmanager --licenses
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Build APK
@@ -41,3 +43,4 @@ jobs:
           name: SkiWaxJournal-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
