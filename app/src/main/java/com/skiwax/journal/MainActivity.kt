@@ -5,8 +5,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
@@ -16,6 +18,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -27,11 +31,13 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val Graphite = Color(0xFF17191D)
-private val CardGray = Color(0xFF252930)
+private val Graphite = Color(0xFF111419)
+private val CardGray = Color(0xFF1D232B)
+private val CardLight = Color(0xFF272F39)
 private val Orange = Color(0xFFFF7417)
-private val Muted = Color(0xFFAEB4BE)
-private val White = Color(0xFFF7F8FA)
+private val Muted = Color(0xFF9BA5B2)
+private val White = Color(0xFFF5F7FA)
+private val Green = Color(0xFF63C995)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,13 +78,15 @@ fun SkiWaxApp(database: AppDatabase) {
 
                 "skis" -> TestTypeScreen(
                     title = "ИСПЫТАНИЕ ЛЫЖ",
-                    description = "Здесь будет отдельная откатка пары лыж, паспорт лыж и структура скользящей поверхности.",
+                    number = "02",
+                    description = "Отдельное тестирование пары лыж без порошка. Здесь будут паспорт лыж, параметры скользящей поверхности и результаты измерений.",
                     onBack = { page = "home" }
                 )
 
                 "combined" -> TestTypeScreen(
                     title = "ЛЫЖИ + ПОРОШОК",
-                    description = "Здесь будет испытание конкретной пары лыж с конкретным порошком.",
+                    number = "03",
+                    description = "Испытание конкретной пары лыж с нанесённым порошком. Результаты будут связаны с выбранной парой и порошком.",
                     onBack = { page = "home" }
                 )
 
@@ -102,53 +110,191 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Graphite)
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Spacer(Modifier.height(12.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(
+                    "SKIWAX",
+                    color = White,
+                    fontSize = 29.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 3.sp
+                )
+                Text(
+                    "JOURNAL",
+                    color = Orange,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 6.sp
+                )
+            }
 
-        Text(
-            "SKIWAX",
-            color = White,
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Black,
-            letterSpacing = 3.sp
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(CardLight)
+                    .border(1.dp, Color(0xFF39424D), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("S", color = Orange, fontSize = 25.sp, fontWeight = FontWeight.Black)
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            Color(0xFF303943),
+                            Color(0xFF1D232B),
+                            Color(0xFF20252C)
+                        )
+                    )
+                )
+                .border(
+                    1.dp,
+                    Color(0xFF414B57),
+                    RoundedCornerShape(24.dp)
+                )
+                .padding(22.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(Color(0x33FF7417))
+                        .padding(horizontal = 11.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        "ТЕСТОВАЯ ПЛАТФОРМА",
+                        color = Orange,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp
+                    )
+                }
+            }
+
+            Text(
+                "Точность в каждом\nиспытании.",
+                color = White,
+                fontSize = 27.sp,
+                lineHeight = 33.sp,
+                fontWeight = FontWeight.Black
+            )
+
+            Text(
+                "Тестируй. Сравнивай. Находи лучшие результаты.",
+                color = Muted,
+                fontSize = 13.sp,
+                lineHeight = 19.sp
+            )
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(Green)
+                )
+                Text(
+                    "ЛОКАЛЬНАЯ БАЗА · РАБОТА БЕЗ ИНТЕРНЕТА",
+                    color = Muted,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.5.sp
+                )
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(
+                "ИСПЫТАНИЯ",
+                color = Orange,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 2.sp
+            )
+            Text(
+                "Выбери направление",
+                color = White,
+                fontSize = 21.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        TestCard(
+            number = "01",
+            symbol = "P",
+            title = "ПОРОШОК",
+            subtitle = "Измерения на специальном приборе",
+            description = "Отдельная оценка порошка",
+            onClick = onPowder
         )
 
-        Text(
-            "JOURNAL",
-            color = Orange,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 5.sp
+        TestCard(
+            number = "02",
+            symbol = "S",
+            title = "ЛЫЖИ",
+            subtitle = "Тестирование отдельной пары",
+            description = "Паспорт лыж и результаты откатки",
+            onClick = onSkis
         )
 
-        Text(
-            "Журнал тестирования лыжных порошков",
-            color = Muted,
-            fontSize = 14.sp
+        TestCard(
+            number = "03",
+            symbol = "S+P",
+            title = "ЛЫЖИ + ПОРОШОК",
+            subtitle = "Совместное тестирование",
+            description = "Результат конкретной пары с порошком",
+            onClick = onCombined
         )
 
-        Spacer(Modifier.height(12.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(CardGray)
+                .padding(17.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            Text(
+                "SKIWAX JOURNAL",
+                color = White,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp
+            )
+            Text(
+                "Все испытания в одной системе. Точные данные вместо догадок.",
+                color = Muted,
+                fontSize = 12.sp,
+                lineHeight = 18.sp
+            )
+        }
 
         Text(
-            "ВЫБЕРИ ТИП ИСПЫТАНИЯ",
-            color = Orange,
-            fontWeight = FontWeight.Bold,
-            fontSize = 12.sp
-        )
-
-        TestCard("01", "ПОРОШОК", "Испытание на измерительном приборе", onPowder)
-        TestCard("02", "ЛЫЖИ", "Отдельная откатка пары лыж", onSkis)
-        TestCard("03", "ЛЫЖИ + ПОРОШОК", "Испытание лыж с нанесённым порошком", onCombined)
-
-        Spacer(Modifier.weight(1f))
-
-        Text(
-            "Локальное хранение · Работа без интернета",
-            color = Muted,
-            fontSize = 11.sp,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+            "VERSION 0.2  ·  SKIWAX JOURNAL",
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            color = Color(0xFF68727E),
+            fontSize = 9.sp,
+            letterSpacing = 1.5.sp
         )
     }
 }
@@ -156,35 +302,89 @@ fun HomeScreen(
 @Composable
 fun TestCard(
     number: String,
+    symbol: String,
     title: String,
     subtitle: String,
+    description: String,
     onClick: () -> Unit
 ) {
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = CardGray)
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(
+                1.dp,
+                Color(0xFF343D48),
+                RoundedCornerShape(20.dp)
+            ),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = CardGray),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Row(
-            modifier = Modifier.padding(18.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(17.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                number,
-                color = Orange,
-                fontSize = 25.sp,
-                fontWeight = FontWeight.Black
-            )
-
-            Spacer(Modifier.width(18.dp))
-
-            Column(Modifier.weight(1f)) {
-                Text(title, color = White, fontWeight = FontWeight.Bold)
-                Text(subtitle, color = Muted, fontSize = 12.sp)
+            Column(
+                modifier = Modifier.width(42.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Text(
+                    number,
+                    color = Orange,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(13.dp))
+                        .background(Color(0x33FF7417)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        symbol,
+                        color = Orange,
+                        fontSize = if (symbol.length > 2) 12.sp else 18.sp,
+                        fontWeight = FontWeight.Black
+                    )
+                }
             }
 
-            Text("›", color = Orange, fontSize = 30.sp)
+            Spacer(Modifier.width(14.dp))
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Text(
+                    title,
+                    color = White,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 0.5.sp
+                )
+                Text(
+                    subtitle,
+                    color = Muted,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp
+                )
+                Text(
+                    description,
+                    color = Color(0xFF7F8B98),
+                    fontSize = 10.sp
+                )
+            }
+
+            Text(
+                "›",
+                color = Orange,
+                fontSize = 31.sp,
+                fontWeight = FontWeight.Light
+            )
         }
     }
 }
@@ -228,7 +428,10 @@ fun PowderTestScreen(
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(bottom = 5.dp)
+        ) {
             IconButton(onClick = onBack) {
                 Icon(
                     Icons.Default.ArrowBack,
@@ -237,21 +440,30 @@ fun PowderTestScreen(
                 )
             }
 
-            Text(
-                "ИСПЫТАНИЕ ПОРОШКА",
-                color = White,
-                fontSize = 19.sp,
-                fontWeight = FontWeight.Bold
-            )
+            Column {
+                Text(
+                    "НОВОЕ ИСПЫТАНИЕ",
+                    color = Orange,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.5.sp
+                )
+                Text(
+                    "Порошок",
+                    color = White,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Black
+                )
+            }
         }
 
-        SectionTitle("1. ПОРОШОК")
+        SectionTitle("01  ·  ПОРОШОК")
 
         InputField("Название порошка *", powder, { powder = it })
         InputField("Город *", city, { city = it })
         InputField("Трасса", track, { track = it })
 
-        SectionTitle("2. ИЗМЕРИТЕЛЬНЫЙ ПРИБОР")
+        SectionTitle("02  ·  ИЗМЕРИТЕЛЬНЫЙ ПРИБОР")
 
         InputField("Название прибора *", deviceName, { deviceName = it })
         InputField("Модель прибора", deviceModel, { deviceModel = it })
@@ -274,33 +486,15 @@ fun PowderTestScreen(
             ) { higherIsBetter = false }
         }
 
-        SectionTitle("3. УСЛОВИЯ ТЕСТИРОВАНИЯ")
+        SectionTitle("03  ·  УСЛОВИЯ ТЕСТИРОВАНИЯ")
 
-        InputField(
-            "Температура воздуха, °C",
-            airTemp,
-            { airTemp = it },
-            numeric = true
-        )
-
-        InputField(
-            "Температура снега, °C",
-            snowTemp,
-            { snowTemp = it },
-            numeric = true
-        )
-
-        InputField(
-            "Влажность, %",
-            humidity,
-            { humidity = it },
-            numeric = true
-        )
-
+        InputField("Температура воздуха, °C", airTemp, { airTemp = it }, numeric = true)
+        InputField("Температура снега, °C", snowTemp, { snowTemp = it }, numeric = true)
+        InputField("Влажность, %", humidity, { humidity = it }, numeric = true)
         InputField("Тип снега", snowType, { snowType = it })
         InputField("Структура снега", snowStructure, { snowStructure = it })
 
-        SectionTitle("4. ПОКАЗАНИЯ ПРИБОРА")
+        SectionTitle("04  ·  ПОКАЗАНИЯ ПРИБОРА")
 
         Text(
             "Каждый проход записывается отдельно.",
@@ -342,12 +536,13 @@ fun PowderTestScreen(
         OutlinedButton(
             onClick = { passes.add("") },
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Orange)
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Orange),
+            shape = RoundedCornerShape(12.dp)
         ) {
             Text("+ ДОБАВИТЬ ПРОХОД")
         }
 
-        SectionTitle("5. КОММЕНТАРИЙ")
+        SectionTitle("05  ·  КОММЕНТАРИЙ")
 
         InputField(
             "Примечания",
@@ -373,11 +568,11 @@ fun PowderTestScreen(
                     deviceName.isBlank() || metric.isBlank() || unit.isBlank() ->
                         error = "Заполни данные измерительного прибора."
 
-                    values.any { it == null } ->
-                        error = "Проверь показания: каждый проход должен содержать число."
-
                     values.isEmpty() ->
                         error = "Добавь хотя бы один проход."
+
+                    values.any { it == null } ->
+                        error = "Проверь показания: каждый проход должен содержать число."
 
                     else -> {
                         error = ""
@@ -463,7 +658,8 @@ fun PowderTestScreen(
         ) {
             Text(
                 if (saving) "СОХРАНЕНИЕ..." else "СОХРАНИТЬ ИСПЫТАНИЕ",
-                fontWeight = FontWeight.Black
+                fontWeight = FontWeight.Black,
+                letterSpacing = 0.5.sp
             )
         }
 
@@ -476,10 +672,10 @@ fun SectionTitle(text: String) {
     Text(
         text,
         color = Orange,
-        fontSize = 13.sp,
+        fontSize = 12.sp,
         fontWeight = FontWeight.Bold,
-        letterSpacing = 0.7.sp,
-        modifier = Modifier.padding(top = 8.dp)
+        letterSpacing = 1.sp,
+        modifier = Modifier.padding(top = 12.dp)
     )
 }
 
@@ -500,7 +696,8 @@ fun InputField(
         keyboardOptions = KeyboardOptions(
             keyboardType = if (numeric) KeyboardType.Decimal else KeyboardType.Text
         ),
-        colors = fieldColors()
+        colors = fieldColors(),
+        shape = RoundedCornerShape(13.dp)
     )
 }
 
@@ -518,26 +715,30 @@ fun DirectionButton(
             containerColor = if (selected) Orange else CardGray,
             contentColor = if (selected) Graphite else White
         ),
-        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 10.dp)
+        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 10.dp),
+        shape = RoundedCornerShape(12.dp)
     ) {
-        Text(text, fontSize = 11.sp)
+        Text(text, fontSize = 11.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
 fun fieldColors() = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = Orange,
-    unfocusedBorderColor = Color(0xFF414751),
+    unfocusedBorderColor = Color(0xFF414B57),
     focusedTextColor = White,
     unfocusedTextColor = White,
     cursorColor = Orange,
     focusedLabelColor = Orange,
-    unfocusedLabelColor = Muted
+    unfocusedLabelColor = Muted,
+    focusedContainerColor = CardGray,
+    unfocusedContainerColor = CardGray
 )
 
 @Composable
 fun TestTypeScreen(
     title: String,
+    number: String,
     description: String,
     onBack: () -> Unit
 ) {
@@ -545,7 +746,8 @@ fun TestTypeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Graphite)
-            .padding(20.dp)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
@@ -555,19 +757,53 @@ fun TestTypeScreen(
                     tint = White
                 )
             }
-            Text(title, color = White, fontWeight = FontWeight.Bold)
+
+            Column {
+                Text(
+                    "НАПРАВЛЕНИЕ $number",
+                    color = Orange,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    title,
+                    color = White,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Black
+                )
+            }
         }
 
-        Card(
-            colors = CardDefaults.cardColors(containerColor = CardGray),
-            shape = RoundedCornerShape(18.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(CardGray)
+                .border(1.dp, Color(0xFF343D48), RoundedCornerShape(22.dp))
+                .padding(22.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            Text(
+                number,
+                color = Orange,
+                fontSize = 34.sp,
+                fontWeight = FontWeight.Black
+            )
+
             Text(
                 description,
                 color = White,
-                modifier = Modifier.padding(20.dp)
+                fontSize = 15.sp,
+                lineHeight = 23.sp
             )
         }
+
+        Text(
+            "РАЗДЕЛ БУДЕТ РАСШИРЕН",
+            color = Muted,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.sp
+        )
     }
 }
-
