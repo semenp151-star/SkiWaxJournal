@@ -9,14 +9,13 @@ import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 // ПРИБОРЫ
-
 @Dao
 interface DeviceDao {
 
     @Query("SELECT * FROM devices ORDER BY name")
     fun observeAll(): Flow<List<DeviceProfile>>
 
-    @Query("SELECT * FROM devices WHERE name = :name COLLATE NOCASE LIMIT 1")
+    @Query("SELECT * FROM devices WHERE name = :name LIMIT 1")
     suspend fun findByName(name: String): DeviceProfile?
 
     @Insert
@@ -30,15 +29,17 @@ interface DeviceDao {
 }
 
 // ПОРОШКИ
-
 @Dao
 interface PowderDao {
 
     @Query("SELECT * FROM powders ORDER BY name")
     fun observeAll(): Flow<List<Powder>>
 
-    @Query("SELECT * FROM powders WHERE name = :name COLLATE NOCASE LIMIT 1")
+    @Query("SELECT * FROM powders WHERE name = :name LIMIT 1")
     suspend fun findByName(name: String): Powder?
+
+    @Query("SELECT * FROM powders WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): Powder?
 
     @Insert
     suspend fun insert(powder: Powder): Long
@@ -48,18 +49,17 @@ interface PowderDao {
 
     @Delete
     suspend fun delete(powder: Powder)
-
-    @Query("SELECT * FROM powders WHERE id = :id LIMIT 1")
-    suspend fun getById(id: Long): Powder?
 }
 
 // ПАРЫ ЛЫЖ
-
 @Dao
 interface SkiPairDao {
 
     @Query("SELECT * FROM ski_pairs ORDER BY name")
     fun observeAll(): Flow<List<SkiPair>>
+
+    @Query("SELECT * FROM ski_pairs WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): SkiPair?
 
     @Insert
     suspend fun insert(skiPair: SkiPair): Long
@@ -69,18 +69,17 @@ interface SkiPairDao {
 
     @Delete
     suspend fun delete(skiPair: SkiPair)
-
-    @Query("SELECT * FROM ski_pairs WHERE id = :id LIMIT 1")
-    suspend fun getById(id: Long): SkiPair?
 }
 
 // ИСПЫТАНИЯ ПОРОШКА
-
 @Dao
 interface PowderTestDao {
 
     @Query("SELECT * FROM powder_tests ORDER BY id DESC")
     fun observeAll(): Flow<List<PowderTest>>
+
+    @Query("SELECT * FROM powder_tests WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): PowderTest?
 
     @Insert
     suspend fun insert(test: PowderTest): Long
@@ -90,18 +89,17 @@ interface PowderTestDao {
 
     @Delete
     suspend fun delete(test: PowderTest)
-
-    @Query("SELECT * FROM powder_tests WHERE id = :id LIMIT 1")
-    suspend fun getById(id: Long): PowderTest?
 }
 
 // ИСПЫТАНИЯ ЛЫЖ
-
 @Dao
 interface SkiTestDao {
 
     @Query("SELECT * FROM ski_tests ORDER BY id DESC")
     fun observeAll(): Flow<List<SkiTest>>
+
+    @Query("SELECT * FROM ski_tests WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): SkiTest?
 
     @Insert
     suspend fun insert(test: SkiTest): Long
@@ -111,18 +109,17 @@ interface SkiTestDao {
 
     @Delete
     suspend fun delete(test: SkiTest)
-
-    @Query("SELECT * FROM ski_tests WHERE id = :id LIMIT 1")
-    suspend fun getById(id: Long): SkiTest?
 }
 
 // ИСПЫТАНИЯ ЛЫЖ + ПОРОШОК
-
 @Dao
 interface SkiPowderTestDao {
 
     @Query("SELECT * FROM ski_powder_tests ORDER BY id DESC")
     fun observeAll(): Flow<List<SkiPowderTest>>
+
+    @Query("SELECT * FROM ski_powder_tests WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): SkiPowderTest?
 
     @Insert
     suspend fun insert(test: SkiPowderTest): Long
@@ -132,13 +129,9 @@ interface SkiPowderTestDao {
 
     @Delete
     suspend fun delete(test: SkiPowderTest)
-
-    @Query("SELECT * FROM ski_powder_tests WHERE id = :id LIMIT 1")
-    suspend fun getById(id: Long): SkiPowderTest?
 }
 
 // ПОКАЗАНИЯ КАЖДОГО ПРОХОДА
-
 @Dao
 interface MeasurementPassDao {
 
@@ -170,4 +163,5 @@ interface MeasurementPassDao {
     """)
     suspend fun deleteForTest(testType: String, testId: Long)
 }
+
 
