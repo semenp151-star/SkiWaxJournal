@@ -1,3 +1,4 @@
+
 package com.skiwax.journal.data
 
 import android.content.Context
@@ -5,12 +6,33 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [TestEntry::class], version = 1, exportSchema = false)
+@Database(
+    entities = [
+        DeviceProfile::class,
+        Powder::class,
+        SkiPair::class,
+        PowderTest::class,
+        SkiTest::class,
+        SkiPowderTest::class,
+        MeasurementPass::class
+    ],
+    version = 2,
+    exportSchema = false
+)
 abstract class AppDatabase : RoomDatabase() {
-    abstract fun testDao(): TestDao
+
+    abstract fun deviceDao(): DeviceDao
+    abstract fun powderDao(): PowderDao
+    abstract fun skiPairDao(): SkiPairDao
+    abstract fun powderTestDao(): PowderTestDao
+    abstract fun skiTestDao(): SkiTestDao
+    abstract fun skiPowderTestDao(): SkiPowderTestDao
+    abstract fun measurementPassDao(): MeasurementPassDao
 
     companion object {
-        @Volatile private var INSTANCE: AppDatabase? = null
+
+        @Volatile
+        private var INSTANCE: AppDatabase? = null
 
         fun get(context: Context): AppDatabase =
             INSTANCE ?: synchronized(this) {
@@ -18,7 +40,10 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "skiwax-journal.db"
-                ).build().also { INSTANCE = it }
+                )
+                    .fallbackToDestructiveMigration()
+                    .build()
+                    .also { INSTANCE = it }
             }
     }
 }
