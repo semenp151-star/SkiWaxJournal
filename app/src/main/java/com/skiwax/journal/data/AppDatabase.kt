@@ -1,9 +1,6 @@
-
 package com.skiwax.journal.data
 
-import android.content.Context
 import androidx.room.Database
-import androidx.room.Room
 import androidx.room.RoomDatabase
 
 @Database(
@@ -28,22 +25,4 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun skiTestDao(): SkiTestDao
     abstract fun skiPowderTestDao(): SkiPowderTestDao
     abstract fun measurementPassDao(): MeasurementPassDao
-
-    companion object {
-
-        @Volatile
-        private var INSTANCE: AppDatabase? = null
-
-        fun get(context: Context): AppDatabase =
-            INSTANCE ?: synchronized(this) {
-                INSTANCE ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    AppDatabase::class.java,
-                    "skiwax-journal.db"
-                )
-                    .fallbackToDestructiveMigration()
-                    .build()
-                    .also { INSTANCE = it }
-            }
-    }
 }
